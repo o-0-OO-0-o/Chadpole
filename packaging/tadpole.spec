@@ -14,11 +14,15 @@ for pkg in ("pygrabber", "comtypes", "cv2"):
     binaries += b
     hiddenimports += h
 
+# The window icon is loaded from a file at run time.
+datas += [(os.path.join(ROOT, "src", "tadpole_controls", "assets"), "tadpole_controls/assets")]
+ICON = os.path.join(HERE, "tadpole.ico")
+
 a = Analysis(
     [os.path.join(HERE, "run_tadpole.py")], pathex=[os.path.join(ROOT, "src")],
     datas=datas, binaries=binaries, hiddenimports=hiddenimports,
     excludes=["tkinter"],
 )
 exe = EXE(PYZ(a.pure), a.scripts, [], exclude_binaries=True,
-          name="tadpole-controls", console=False)
+          name="tadpole-controls", console=False, icon=ICON)
 COLLECT(exe, a.binaries, a.datas, name="tadpole-controls")

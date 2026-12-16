@@ -21,6 +21,9 @@ dev = ["pytest>=7"]
 [project.gui-scripts]
 tadpole-controls = "tadpole_controls.panel:main"
 
+[tool.setuptools.package-data]
+tadpole_controls = ["assets/*"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

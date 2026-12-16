@@ -189,3 +189,11 @@ def test_copy_report_puts_the_camera_report_on_the_clipboard(make_window):
     w.copy_report()
     text = QApplication.clipboard().text()
     assert "Fake Tadpole" in text and "Exposure" in text
+
+
+def test_the_window_has_the_shipped_icon(make_window):
+    from tadpole_controls.panel import ASSETS, app_icon
+
+    assert (ASSETS / "icon-256.png").is_file() and (ASSETS / "icon.ico").is_file()
+    assert not app_icon().isNull()
+    assert not make_window().windowIcon().isNull()

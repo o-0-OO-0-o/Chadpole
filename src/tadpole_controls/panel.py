@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
-from PySide6.QtGui import QImage
+from PySide6.QtGui import QIcon, QImage
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QFormLayout, QGroupBox, QHBoxLayout,
     QInputDialog, QLabel, QMainWindow, QPushButton, QScrollArea, QSlider,
@@ -36,6 +36,15 @@ from tadpole_controls.dshow_controls import (
 )
 
 TITLE = "Tadpole Controls"
+ASSETS = Path(__file__).resolve().parent / "assets"
+
+
+def app_icon() -> QIcon:
+    """The window and taskbar icon (a pixel-art drop). Empty if the file is missing."""
+    path = ASSETS / "icon-256.png"
+    return QIcon(str(path)) if path.is_file() else QIcon()
+
+
 GROUP_ORDER = ["Light", "Colour", "Focus", "Framing"]
 APPLY_DELAY_MS = 40
 AUTO_POLL_MS = 1000
@@ -306,6 +315,7 @@ class TadpoleWindow(QMainWindow):
     def __init__(self, backend=None, preview: bool = True) -> None:
         super().__init__()
         self.setWindowTitle(TITLE)
+        self.setWindowIcon(app_icon())
         self.resize(1180, 740)
         self.setStyleSheet(STYLE)
         self.backend = backend or WindowsBackend()
@@ -713,6 +723,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return write_report(args[1], args[2] if len(args) > 2 else None)
     app = QApplication([TITLE] + args)
     app.setApplicationName(TITLE)
+    app.setWindowIcon(app_icon())
     window = TadpoleWindow()
     window.show()
     if os.environ.get("TADPOLE_PANEL_SELFTEST"):
