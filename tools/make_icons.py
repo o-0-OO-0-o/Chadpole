@@ -1,6 +1,6 @@
 """Builds the app icons from the cleaned pixel-art master.
 
-  python make_icons.py MASTER.png OUTDIR  tadpole   -> icon.ico, icon-256.png (original colours, black background)
+  python make_icons.py MASTER.png OUTDIR  tadpole   -> icon.ico, icon-256.png (original colours, transparent background)
   python make_icons.py MASTER.png OUTDIR  c1        -> icon.ico, icon-256.png (gold body, transparent background)
                                                        and tray-*.png (status colours)
 The master has exactly three colours: black, cyan and white.
@@ -93,7 +93,7 @@ def main(master_png, outdir, kind):
     out.mkdir(parents=True, exist_ok=True)
     master = Image.open(master_png).convert("RGB")
     if kind == "tadpole":
-        img = recolour(master, CYAN, transparent=False)
+        img = recolour(master, CYAN, transparent=True)
     else:
         img = recolour(master, (0xE0, 0xB7, 0x55), transparent=True)
     base = sized(img, 256)
