@@ -1,0 +1,48 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e ".[dev]" pyinstaller
+      - name: Tests (fake camera)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q
+      - name: Build the app
+        run: pyinstaller --noconfirm packaging/tadpole.spec
+      - name: Add licence and guide
+        shell: bash
+        run: |
+          cp LICENSE dist/tadpole-controls/
+          cp README.md dist/tadpole-controls/README.md
+      - name: Check the packaged app starts and can write its camera report
+        env:
+          QT_QPA_PLATFORM: offscreen
+          TADPOLE_PANEL_SELFTEST: "1"
+        shell: pwsh
+        run: |
+          $p = Start-Process dist/tadpole-controls/tadpole-controls.exe -PassThru -Wait
+          Write-Host "window exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { exit 1 }
+          $r = Start-Process dist/tadpole-controls/tadpole-controls.exe -ArgumentList "--report-file","report.txt" -PassThru -Wait
+          Write-Host "report exit code: $($r.ExitCode)"
+          if ($r.ExitCode -ne 0) { exit 1 }
+          Get-Content report.txt
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path dist/tadpole-controls -DestinationPath tadpole-controls-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tadpole-controls-windows
+          path: tadpole-controls-windows.zip
