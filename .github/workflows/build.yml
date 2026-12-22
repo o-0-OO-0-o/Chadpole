@@ -35,6 +35,8 @@ jobs:
         shell: bash
         run: |
           cp LICENSE dist/tadpole-controls/
+          python tools/gen_notices.py dist/tadpole-controls/THIRD-PARTY-NOTICES.txt --strict
+          ls -la dist/tadpole-controls/THIRD-PARTY-NOTICES.txt
           cp README.md dist/tadpole-controls/README.md
       - name: Check the icon is really in the package
         shell: pwsh

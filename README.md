@@ -86,7 +86,17 @@ or artwork, and it is not affiliated with Opal. Settings and profiles are
 stored per user in `%APPDATA%\TadpoleControls`. The app makes no network
 connections.
 
-Licence: MIT (see LICENSE).
+Licence: MIT (see LICENSE). The program folder also contains software from
+other authors (Qt, OpenCV and others) under their own licences; see
+`THIRD-PARTY-NOTICES.txt` in the zip.
+
+The pixel-art drop icon is in `src/tadpole_controls/assets/icon.svg` (traced
+from the original artwork by `tools/vectorize.py`).
+
+## Splash screen
+
+The app opens with the drop on black for under three seconds, then fades into
+the window. Click or press a key to skip it, or start with `--no-splash`.
 
 ## Build it yourself
 

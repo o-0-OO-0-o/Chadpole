@@ -747,6 +747,7 @@ def write_report(path: str, wanted: Optional[str] = None) -> int:
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv[1:])
+    args_for_qt = [a for a in args if a != "--no-splash"]
     if args[:1] == ["--report-file"] and len(args) >= 2:
         return write_report(args[1], args[2] if len(args) > 2 else None)
     if sys.platform == "win32":
@@ -756,12 +757,26 @@ def main(argv: Optional[List[str]] = None) -> int:
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("TadpoleControls.App")
         except Exception:  # noqa: BLE001 - cosmetic only
             pass
-    app = QApplication([TITLE] + args)
+    app = QApplication([TITLE] + args_for_qt)
     app.setApplicationName(TITLE)
     app.setWindowIcon(app_icon())
     window = TadpoleWindow()
-    window.show()
-    if os.environ.get("TADPOLE_PANEL_SELFTEST"):
+    selftest = bool(os.environ.get("TADPOLE_PANEL_SELFTEST"))
+    splash = None
+    if not selftest and "--no-splash" not in args and not os.environ.get("TADPOLE_NO_SPLASH"):
+        # Open the window invisible, cover it with the splash, then fade the splash away.
+        from .splash import Splash
+
+        window.setWindowOpacity(0.0)
+        window.show()
+        app.processEvents()
+        splash = Splash(window.frameGeometry())
+        splash.show()
+        app.processEvents()
+        window.setWindowOpacity(1.0)
+    else:
+        window.show()
+    if selftest:
         QTimer.singleShot(2500, app.quit)
     return app.exec()
 
