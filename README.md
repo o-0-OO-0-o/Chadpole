@@ -21,7 +21,7 @@ against a fake camera.
    PC" box because the program is not code-signed. Choose "More info", then
    "Run anyway".
 3. It looks for a camera named *Tadpole*, then *Opal*. If you have several
-   cameras and none is named like that, pick yours in the list at the top.
+   cameras and none are named as such, pick yours in the list at the top.
 
 ## What you see
 
