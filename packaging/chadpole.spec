@@ -32,6 +32,10 @@ DROP = (
     "opencv_videoio_ffmpeg",      # OpenCV's video file and stream support; camera capture uses DirectShow
     "qt6quick", "qt6qml", "qt6pdf", "qt6virtualkeyboard", "qt6network", "qt6opengl",
     "qtquick", "qtqml", "qtpdf", "qtvirtualkeyboard", "qtnetwork", "qtopengl",
+    # plugins that only work together with the parts above, and Qt's own OpenSSL
+    "qtuiotouchplugin", "qpdf", "qnetworklistmanager",
+    "qcertonlybackend", "qopensslbackend", "qschannelbackend",
+    "libcrypto-3-x64", "libssl-3-x64",
 )
 
 
