@@ -31,6 +31,15 @@ jobs:
         run: python -m pytest -q
       - name: Build the app
         run: pyinstaller --noconfirm packaging/chadpole.spec
+      - name: Report what takes the space in the package
+        shell: pwsh
+        run: |
+          $root = (Resolve-Path dist/chadpole).Path
+          $total = (Get-ChildItem -Recurse -File dist/chadpole | Measure-Object Length -Sum).Sum
+          Write-Host ("TOTAL {0:N1} MB" -f ($total/1MB))
+          Get-ChildItem -Recurse -File dist/chadpole | Sort-Object Length -Descending | Select-Object -First 40 | ForEach-Object { Write-Host ("{0,8:N1} MB  {1}" -f ($_.Length/1MB), $_.FullName.Substring($root.Length)) }
+          Write-Host "--- by folder"
+          Get-ChildItem -Directory -Recurse -Depth 2 dist/chadpole | ForEach-Object { $s=(Get-ChildItem -Recurse -File $_.FullName | Measure-Object Length -Sum).Sum; [pscustomobject]@{MB=[math]::Round($s/1MB,1);Dir=$_.FullName.Substring($root.Length)} } | Sort-Object MB -Descending | Select-Object -First 15 | ForEach-Object { Write-Host ("{0,8:N1} MB  {1}" -f $_.MB, $_.Dir) }
       - name: Add licence and guide
         shell: bash
         run: |
