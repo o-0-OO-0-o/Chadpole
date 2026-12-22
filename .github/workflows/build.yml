@@ -5,6 +5,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write   # to publish the build as a release
+
 jobs:
   windows:
     runs-on: windows-latest
@@ -49,7 +52,18 @@ jobs:
       - name: Zip
         shell: pwsh
         run: Compress-Archive -Path dist/tadpole-controls -DestinationPath tadpole-controls-windows.zip
+      - name: Publish the zip as the "latest" release (a stable download link)
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag 2>&1 | Out-Null
+          gh release create latest tadpole-controls-windows.zip --prerelease --title "Latest build" --notes "Built from commit $env:GITHUB_SHA"
+          if ($LASTEXITCODE -ne 0) { throw "could not publish the release" }
       - uses: actions/upload-artifact@v4
+        continue-on-error: true   # the artifact storage quota can be full; the release above is the download
         with:
           name: tadpole-controls-windows
           path: tadpole-controls-windows.zip
+          retention-days: 3
