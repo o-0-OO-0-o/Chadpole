@@ -1,14 +1,15 @@
 # Tadpole Controls
 
 A small settings app for a webcam such as the Opal Tadpole. It changes the
-camera itself: exposure, gain, white balance, brightness, contrast, saturation,
-sharpness, focus and zoom, whichever of those the camera offers. There is no
-OBS, no virtual camera and no internet connection. Other apps (Zoom, Teams,
-WhatsApp) see the result because the change is made in the camera's driver.
+camera itself: brightness, contrast, hue, saturation, sharpness, white balance
+and focus on the Tadpole, and exposure, gain or zoom on cameras that offer
+them. There is no OBS, no virtual camera and no internet connection. Other
+apps (Zoom, Teams, WhatsApp) see the result because the change is made in the
+camera's driver.
 
-**Status: written without a Tadpole to test on.** The window, the saved
-profiles and the control logic are tested against a fake camera. Whether a real
-Tadpole answers each control is the thing to find out first.
+**Status: version 1.0.** Tested on a real Opal Tadpole (firmware 8.50): every
+slider works and the settings persist. Other cameras have only been tested
+against a fake camera.
 
 ## Start it
 
@@ -36,15 +37,12 @@ The preview is optional. With **Preview** off the app does not open the camera
 for capture, so another app can use it at the same time while you adjust.
 With it on, the app holds the camera and other apps cannot use it.
 
-## First thing to do with a real Tadpole
+## Camera report
 
-Press **Copy camera report** and paste it into a message to me. It lists the
-picture sizes the driver offers and every control with its range, default and
-whether it has an automatic mode. That decides what this app can really do.
-If the controls list is empty, the Tadpole keeps its settings private from
-Windows. In that case only Opal's own software can change them.
-
-You can also get the same report without the window:
+**Copy camera report** lists the picture sizes the driver offers and every
+control with its range, default and whether it has an automatic mode. It is
+the quickest way to see what a given camera allows. You can also get the same
+report without the window:
 
     tadpole-controls.exe --report-file report.txt
 
@@ -94,5 +92,6 @@ Licence: MIT (see LICENSE).
     python -m pytest
     pyinstaller --noconfirm packaging/tadpole.spec
 
-GitHub builds the same thing on every push (the `build` workflow) and keeps
-the zip as a downloadable artifact.
+GitHub builds the same thing on every push (the `build` workflow). Pushing a
+tag such as `v1.0.0` publishes a versioned release with the zip and its
+SHA-256 checksum.

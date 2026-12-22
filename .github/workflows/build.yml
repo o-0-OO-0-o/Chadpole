@@ -2,6 +2,8 @@ name: build
 
 on:
   push:
+    tags: ['v*']
+    branches: ['**']
   pull_request:
   workflow_dispatch:
 
@@ -52,6 +54,17 @@ jobs:
       - name: Zip
         shell: pwsh
         run: Compress-Archive -Path dist/tadpole-controls -DestinationPath tadpole-controls-windows.zip
+      - name: Publish a versioned release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $h = (Get-FileHash tadpole-controls-windows.zip -Algorithm SHA256).Hash.ToLower()
+          "$h  tadpole-controls-windows.zip" | Out-File -Encoding ascii tadpole-controls-windows.zip.sha256
+          $notes = "Tadpole Controls $env:GITHUB_REF_NAME for Windows 10/11.`n`nUnzip, run tadpole-controls.exe. Windows may warn because the app is not code-signed (More info, then Run anyway).`n`nSHA-256: $h`n`nTested on a real Opal Tadpole (firmware 8.50)."
+          gh release create $env:GITHUB_REF_NAME tadpole-controls-windows.zip tadpole-controls-windows.zip.sha256 --title "Tadpole Controls $env:GITHUB_REF_NAME" --notes "$notes"
+          if ($LASTEXITCODE -ne 0) { throw "could not publish the release" }
       - name: Publish the zip as the "latest" release (a stable download link)
         if: github.ref == 'refs/heads/main'
         shell: pwsh
