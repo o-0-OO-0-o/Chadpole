@@ -6,6 +6,11 @@ on:
     branches: ['**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'Publish a versioned release with this tag, e.g. v1.0.0 (leave empty to only build)'
+        required: false
+        default: ''
 
 permissions:
   contents: write   # to publish the build as a release
@@ -54,16 +59,19 @@ jobs:
       - name: Zip
         shell: pwsh
         run: Compress-Archive -Path dist/tadpole-controls -DestinationPath tadpole-controls-windows.zip
-      - name: Publish a versioned release (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish a versioned release (tag push, or manual run with a version)
+        if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.release_version != ''
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          MANUAL_VERSION: ${{ github.event.inputs.release_version }}
         run: |
+          $tag = if ($env:MANUAL_VERSION) { $env:MANUAL_VERSION } else { $env:GITHUB_REF_NAME }
+          if ($tag -notmatch '^v\d+\.\d+\.\d+$') { throw "version must look like v1.0.0, got '$tag'" }
           $h = (Get-FileHash tadpole-controls-windows.zip -Algorithm SHA256).Hash.ToLower()
           "$h  tadpole-controls-windows.zip" | Out-File -Encoding ascii tadpole-controls-windows.zip.sha256
-          $notes = "Tadpole Controls $env:GITHUB_REF_NAME for Windows 10/11.`n`nUnzip, run tadpole-controls.exe. Windows may warn because the app is not code-signed (More info, then Run anyway).`n`nSHA-256: $h`n`nTested on a real Opal Tadpole (firmware 8.50)."
-          gh release create $env:GITHUB_REF_NAME tadpole-controls-windows.zip tadpole-controls-windows.zip.sha256 --title "Tadpole Controls $env:GITHUB_REF_NAME" --notes "$notes"
+          $notes = "Tadpole Controls $tag for Windows 10/11.`n`nUnzip, run tadpole-controls.exe. Windows may warn because the app is not code-signed (More info, then Run anyway).`n`nSHA-256: $h`n`nTested on a real Opal Tadpole (firmware 8.50)."
+          gh release create $tag tadpole-controls-windows.zip tadpole-controls-windows.zip.sha256 --target $env:GITHUB_SHA --title "Tadpole Controls $tag" --notes "$notes"
           if ($LASTEXITCODE -ne 0) { throw "could not publish the release" }
       - name: Publish the zip as the "latest" release (a stable download link)
         if: github.ref == 'refs/heads/main'
