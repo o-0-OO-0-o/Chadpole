@@ -11,7 +11,7 @@ camera's driver.
 slider works and the settings persist. Other cameras have only been tested
 against a fake camera.
 
-![Tadpole Controls window with the live preview and the sliders](docs/screenshot.png)
+![The Tadpole Controls splash screen fading into the settings window](docs/chadpole_splash.gif)
 
 ## Start it
 
