@@ -197,3 +197,16 @@ def test_the_window_has_the_shipped_icon(make_window):
     assert (ASSETS / "icon-256.png").is_file() and (ASSETS / "icon.ico").is_file()
     assert not app_icon().isNull()
     assert not make_window().windowIcon().isNull()
+
+
+def test_the_divider_moves_and_is_remembered(make_window, settings):
+    from tadpole_controls import panel as tp
+
+    w = make_window()
+    w.show()
+    w.splitter.setSizes([600, 560])
+    tp.save_splitter(w.splitter.sizes())
+    assert tp.saved_splitter() == w.splitter.sizes()
+    assert w.splitter.widget(1).minimumWidth() > 0 and not w.splitter.childrenCollapsible()
+    (settings / "TadpoleControls" / "layout.json").write_text("{bad", encoding="utf-8")
+    assert tp.saved_splitter() is None

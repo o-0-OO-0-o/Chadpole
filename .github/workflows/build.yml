@@ -26,6 +26,13 @@ jobs:
         run: |
           cp LICENSE dist/tadpole-controls/
           cp README.md dist/tadpole-controls/README.md
+      - name: Check the icon is really in the package
+        shell: pwsh
+        run: |
+          pip install pefile
+          python -c "import pefile,glob,sys; pe=pefile.PE('dist/tadpole-controls/tadpole-controls.exe'); kinds=[e.id for e in pe.DIRECTORY_ENTRY_RESOURCE.entries]; print('exe resource types:',kinds); sys.exit(0 if 14 in kinds else 'no icon resource in the exe')"
+          Get-ChildItem -Recurse dist/tadpole-controls -Filter "icon*" | ForEach-Object { Write-Host $_.FullName }
+          if (-not (Get-ChildItem -Recurse dist/tadpole-controls/_internal/tadpole_controls/assets -Filter "icon-256.png")) { throw "window icon file is not packaged" }
       - name: Check the packaged app starts and can write its camera report
         env:
           QT_QPA_PLATFORM: offscreen

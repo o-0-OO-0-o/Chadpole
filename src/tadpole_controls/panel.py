@@ -27,7 +27,7 @@ from PySide6.QtGui import QIcon, QImage
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QFormLayout, QGroupBox, QHBoxLayout,
     QInputDialog, QLabel, QMainWindow, QPushButton, QScrollArea, QSlider,
-    QVBoxLayout, QWidget,
+    QSplitter, QVBoxLayout, QWidget,
 )
 
 from tadpole_controls import paths
@@ -141,6 +141,22 @@ def choose_camera(names: List[str], saved: Optional[str] = None) -> Optional[int
                 if wanted.lower() in n:
                     return i
     return 0 if len(names) == 1 else None
+
+
+def saved_splitter() -> Optional[List[int]]:
+    try:
+        sizes = json.loads((settings_dir() / "layout.json").read_text(encoding="utf-8"))["splitter"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    ok = isinstance(sizes, list) and len(sizes) == 2 and all(isinstance(v, int) and v > 0 for v in sizes)
+    return sizes if ok else None
+
+
+def save_splitter(sizes: List[int]) -> None:
+    try:
+        (settings_dir() / "layout.json").write_text(json.dumps({"splitter": list(sizes)}), encoding="utf-8")
+    except OSError:
+        pass
 
 
 def saved_camera() -> Optional[str]:
@@ -404,11 +420,23 @@ class TadpoleWindow(QMainWindow):
         right.addWidget(self.restoreBox)
         right.addWidget(scroll, 1)
 
-        central = QWidget()
-        outer = QHBoxLayout(central)
-        outer.addLayout(left, 5)
-        outer.addLayout(right, 4)
-        self.setCentralWidget(central)
+        # A draggable divider: the controls panel can be made wider or narrower,
+        # and the position is remembered between runs.
+        leftBox, rightBox = QWidget(), QWidget()
+        leftBox.setLayout(left)
+        rightBox.setLayout(right)
+        leftBox.setMinimumWidth(320)
+        rightBox.setMinimumWidth(380)
+        self.splitter = QSplitter(Qt.Horizontal)
+        self.splitter.setChildrenCollapsible(False)
+        self.splitter.setHandleWidth(8)
+        self.splitter.addWidget(leftBox)
+        self.splitter.addWidget(rightBox)
+        self.splitter.setStretchFactor(0, 1)
+        self.splitter.setStretchFactor(1, 0)
+        self.splitter.setSizes(saved_splitter() or [700, 480])
+        self.splitter.splitterMoved.connect(lambda *_: save_splitter(self.splitter.sizes()))
+        self.setCentralWidget(self.splitter)
         self.reload_cameras()
 
     # -- cameras ---------------------------------------------------------------
@@ -721,6 +749,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv[1:])
     if args[:1] == ["--report-file"] and len(args) >= 2:
         return write_report(args[1], args[2] if len(args) > 2 else None)
+    if sys.platform == "win32":
+        try:  # own taskbar identity, so the taskbar shows our icon and groups our windows
+            import ctypes
+
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("TadpoleControls.App")
+        except Exception:  # noqa: BLE001 - cosmetic only
+            pass
     app = QApplication([TITLE] + args)
     app.setApplicationName(TITLE)
     app.setWindowIcon(app_icon())

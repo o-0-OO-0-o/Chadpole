@@ -48,6 +48,25 @@ You can also get the same report without the window:
 
     tadpole-controls.exe --report-file report.txt
 
+## What a real Tadpole offers (firmware 8.50, measured)
+
+Sizes: 1920 x 1080 and 1280 x 720, both MJPG at 30 fps. Nothing larger, so the
+Tadpole is capped at 1080p30 on Windows, whatever its sensor can do.
+
+| Control | Range | Default | Auto |
+|---|---|---|---|
+| Brightness | -255 to 255 | 0 | no |
+| Contrast | 0 to 128 | 64 | no |
+| Hue | -15 to 15 | 0 | no |
+| Saturation | 0 to 128 | 64 | no |
+| Sharpness | 0 to 11 | 6 | no |
+| White balance | 2000 to 7500 K | 5000 | yes |
+| Focus | 0 to 1023 | 555 | yes |
+
+Windows does not list manual exposure, gain, zoom or backlight compensation for
+this camera, so this app cannot offer them. Whether Opal's own software reaches
+them through private commands is not known.
+
 ## What it cannot do
 
 - **Raise the picture size.** Reviews say the Tadpole is limited to 1080p at 30
