@@ -11,6 +11,8 @@ camera's driver.
 slider works and the settings persist. Other cameras have only been tested
 against a fake camera.
 
+![Tadpole Controls window with the live preview and the sliders](docs/screenshot.png)
+
 ## Start it
 
 1. Unzip `tadpole-controls-windows.zip` to a normal folder such as
