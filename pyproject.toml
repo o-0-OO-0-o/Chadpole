@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tadpole-controls"
-version = "1.0.0"
+version = "1.0.2"
 description = "Camera-only settings app for a Windows webcam such as the Opal Tadpole"
 readme = "README.md"
 requires-python = ">=3.10"
