@@ -23,6 +23,29 @@ a = Analysis(
     datas=datas, binaries=binaries, hiddenimports=hiddenimports,
     excludes=["tkinter"],
 )
+# The app uses only Qt Widgets and reads the camera through DirectShow, so
+# these parts of the packages are never needed. Leaving them out takes about
+# 85 MB off the package. tools/check_dlls.py checks, after the build, that no
+# remaining file depends on something removed here.
+DROP = (
+    "opengl32sw",                 # Qt's software OpenGL renderer (widgets do not use it)
+    "opencv_videoio_ffmpeg",      # OpenCV's video file and stream support; camera capture uses DirectShow
+    "qt6quick", "qt6qml", "qt6pdf", "qt6virtualkeyboard", "qt6network", "qt6opengl",
+    "qtquick", "qtqml", "qtpdf", "qtvirtualkeyboard", "qtnetwork", "qtopengl",
+)
+
+
+def keep(entry):
+    name = entry[0].replace("\\", "/").lower()
+    if "pyside6/translations" in name or "comtypes/test" in name:
+        return False
+    base = name.rsplit("/", 1)[-1]
+    return not any(base.startswith(d) for d in DROP)
+
+
+a.binaries = [b for b in a.binaries if keep(b)]
+a.datas = [d for d in a.datas if keep(d)]
+
 exe = EXE(PYZ(a.pure), a.scripts, [], exclude_binaries=True,
           name="chadpole", console=False, icon=ICON)
 COLLECT(exe, a.binaries, a.datas, name="chadpole")

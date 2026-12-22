@@ -31,6 +31,8 @@ jobs:
         run: python -m pytest -q
       - name: Build the app
         run: pyinstaller --noconfirm packaging/chadpole.spec
+      - name: Check nothing in the package needs a file that is not there
+        run: python tools/check_dlls.py dist/chadpole
       - name: Report what takes the space in the package
         shell: pwsh
         run: |
