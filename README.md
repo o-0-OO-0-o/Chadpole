@@ -1,4 +1,4 @@
-# Tadpole Controls
+# Chadpole
 
 A small settings app for a webcam such as the Opal Tadpole. It changes the
 camera itself: brightness, contrast, hue, saturation, sharpness, white balance
@@ -11,13 +11,13 @@ camera's driver.
 slider works and the settings persist. Other cameras have only been tested
 against a fake camera.
 
-![The Tadpole Controls splash screen fading into the settings window](docs/chadpole_splash.gif)
+![The Chadpole splash screen fading into the settings window](docs/chadpole_splash.gif)
 
 ## Start it
 
-1. Unzip `tadpole-controls-windows.zip` to a normal folder such as
-   `C:\TadpoleControls`.
-2. Run `tadpole-controls.exe`. Windows may show a blue "Windows protected your
+1. Unzip `chadpole-windows.zip` to a normal folder such as
+   `C:\Chadpole`.
+2. Run `chadpole.exe`. Windows may show a blue "Windows protected your
    PC" box because the program is not code-signed. Choose "More info", then
    "Run anyway".
 3. It looks for a camera named *Tadpole*, then *Opal*. If you have several
@@ -26,7 +26,7 @@ against a fake camera.
 ## What you see
 
 - **Left:** a live preview, the size the camera is really delivering, a photo
-  button (saved to Pictures\Tadpole) and **Copy camera report**.
+  button (saved to Pictures\Chadpole) and **Copy camera report**.
 - **Right:** the camera list, the picture size, profiles, and one slider for
   each control the camera reports. A control the camera does not have is not
   shown. **Auto** hands that control back to the camera. **Reset** returns it to
@@ -46,7 +46,7 @@ control with its range, default and whether it has an automatic mode. It is
 the quickest way to see what a given camera allows. You can also get the same
 report without the window:
 
-    tadpole-controls.exe --report-file report.txt
+    chadpole.exe --report-file report.txt
 
 ## What a real Tadpole offers (firmware 8.50, measured)
 
@@ -83,14 +83,14 @@ them through private commands is not known.
 Written for the Opal Tadpole, and usable with any UVC webcam. It uses only
 Windows' own camera controls (DirectShow). It contains no Opal software, code
 or artwork, and it is not affiliated with Opal. Settings and profiles are
-stored per user in `%APPDATA%\TadpoleControls`. The app makes no network
+stored per user in `%APPDATA%\Chadpole`. The app makes no network
 connections.
 
 Licence: MIT (see LICENSE). The program folder also contains software from
 other authors (Qt, OpenCV and others) under their own licences; see
 `THIRD-PARTY-NOTICES.txt` in the zip.
 
-The pixel-art drop icon is in `src/tadpole_controls/assets/icon.svg` (traced
+The pixel-art drop icon is in `src/chadpole/assets/icon.svg` (traced
 from the original artwork by `tools/vectorize.py`).
 
 ## Splash screen
@@ -102,7 +102,7 @@ the window. Click or press a key to skip it, or start with `--no-splash`.
 
     pip install -e ".[dev]" pyinstaller
     python -m pytest
-    pyinstaller --noconfirm packaging/tadpole.spec
+    pyinstaller --noconfirm packaging/chadpole.spec
 
 GitHub builds the same thing on every push (the `build` workflow). Pushing a
 tag such as `v1.0.0` publishes a versioned release with the zip and its

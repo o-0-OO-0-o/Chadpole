@@ -30,37 +30,37 @@ jobs:
           QT_QPA_PLATFORM: offscreen
         run: python -m pytest -q
       - name: Build the app
-        run: pyinstaller --noconfirm packaging/tadpole.spec
+        run: pyinstaller --noconfirm packaging/chadpole.spec
       - name: Add licence and guide
         shell: bash
         run: |
-          cp LICENSE dist/tadpole-controls/
-          python tools/gen_notices.py dist/tadpole-controls/THIRD-PARTY-NOTICES.txt --strict
-          ls -la dist/tadpole-controls/THIRD-PARTY-NOTICES.txt
-          cp README.md dist/tadpole-controls/README.md
+          cp LICENSE dist/chadpole/
+          python tools/gen_notices.py dist/chadpole/THIRD-PARTY-NOTICES.txt --strict
+          ls -la dist/chadpole/THIRD-PARTY-NOTICES.txt
+          cp README.md dist/chadpole/README.md
       - name: Check the icon is really in the package
         shell: pwsh
         run: |
           pip install pefile
-          python -c "import pefile,glob,sys; pe=pefile.PE('dist/tadpole-controls/tadpole-controls.exe'); kinds=[e.id for e in pe.DIRECTORY_ENTRY_RESOURCE.entries]; print('exe resource types:',kinds); sys.exit(0 if 14 in kinds else 'no icon resource in the exe')"
-          Get-ChildItem -Recurse dist/tadpole-controls -Filter "icon*" | ForEach-Object { Write-Host $_.FullName }
-          if (-not (Get-ChildItem -Recurse dist/tadpole-controls/_internal/tadpole_controls/assets -Filter "icon-256.png")) { throw "window icon file is not packaged" }
+          python -c "import pefile,glob,sys; pe=pefile.PE('dist/chadpole/chadpole.exe'); kinds=[e.id for e in pe.DIRECTORY_ENTRY_RESOURCE.entries]; print('exe resource types:',kinds); sys.exit(0 if 14 in kinds else 'no icon resource in the exe')"
+          Get-ChildItem -Recurse dist/chadpole -Filter "icon*" | ForEach-Object { Write-Host $_.FullName }
+          if (-not (Get-ChildItem -Recurse dist/chadpole/_internal/chadpole/assets -Filter "icon-256.png")) { throw "window icon file is not packaged" }
       - name: Check the packaged app starts and can write its camera report
         env:
           QT_QPA_PLATFORM: offscreen
-          TADPOLE_PANEL_SELFTEST: "1"
+          CHADPOLE_SELFTEST: "1"
         shell: pwsh
         run: |
-          $p = Start-Process dist/tadpole-controls/tadpole-controls.exe -PassThru -Wait
+          $p = Start-Process dist/chadpole/chadpole.exe -PassThru -Wait
           Write-Host "window exit code: $($p.ExitCode)"
           if ($p.ExitCode -ne 0) { exit 1 }
-          $r = Start-Process dist/tadpole-controls/tadpole-controls.exe -ArgumentList "--report-file","report.txt" -PassThru -Wait
+          $r = Start-Process dist/chadpole/chadpole.exe -ArgumentList "--report-file","report.txt" -PassThru -Wait
           Write-Host "report exit code: $($r.ExitCode)"
           if ($r.ExitCode -ne 0) { exit 1 }
           Get-Content report.txt
       - name: Zip
         shell: pwsh
-        run: Compress-Archive -Path dist/tadpole-controls -DestinationPath tadpole-controls-windows.zip
+        run: Compress-Archive -Path dist/chadpole -DestinationPath chadpole-windows.zip
       - name: Publish a versioned release (tag push, or manual run with a version)
         if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.release_version != ''
         shell: pwsh
@@ -70,10 +70,10 @@ jobs:
         run: |
           $tag = if ($env:MANUAL_VERSION) { $env:MANUAL_VERSION } else { $env:GITHUB_REF_NAME }
           if ($tag -notmatch '^v\d+\.\d+\.\d+$') { throw "version must look like v1.0.0, got '$tag'" }
-          $h = (Get-FileHash tadpole-controls-windows.zip -Algorithm SHA256).Hash.ToLower()
-          "$h  tadpole-controls-windows.zip" | Out-File -Encoding ascii tadpole-controls-windows.zip.sha256
-          $notes = "Tadpole Controls $tag for Windows 10/11.`n`nUnzip, run tadpole-controls.exe. Windows may warn because the app is not code-signed (More info, then Run anyway).`n`nSHA-256: $h`n`nTested on a real Opal Tadpole (firmware 8.50)."
-          gh release create $tag tadpole-controls-windows.zip tadpole-controls-windows.zip.sha256 --target $env:GITHUB_SHA --title "Tadpole Controls $tag" --notes "$notes"
+          $h = (Get-FileHash chadpole-windows.zip -Algorithm SHA256).Hash.ToLower()
+          "$h  chadpole-windows.zip" | Out-File -Encoding ascii chadpole-windows.zip.sha256
+          $notes = "Chadpole $tag for Windows 10/11.`n`nUnzip, run chadpole.exe. Windows may warn because the app is not code-signed (More info, then Run anyway).`n`nSHA-256: $h`n`nTested on a real Opal Tadpole (firmware 8.50)."
+          gh release create $tag chadpole-windows.zip chadpole-windows.zip.sha256 --target $env:GITHUB_SHA --title "Chadpole $tag" --notes "$notes"
           if ($LASTEXITCODE -ne 0) { throw "could not publish the release" }
       - name: Publish the zip as the "latest" release (a stable download link)
         if: github.ref == 'refs/heads/main'
@@ -82,11 +82,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag 2>&1 | Out-Null
-          gh release create latest tadpole-controls-windows.zip --prerelease --title "Latest build" --notes "Built from commit $env:GITHUB_SHA"
+          gh release create latest chadpole-windows.zip --prerelease --title "Latest build" --notes "Built from commit $env:GITHUB_SHA"
           if ($LASTEXITCODE -ne 0) { throw "could not publish the release" }
       - uses: actions/upload-artifact@v4
         continue-on-error: true   # the artifact storage quota can be full; the release above is the download
         with:
-          name: tadpole-controls-windows
-          path: tadpole-controls-windows.zip
+          name: chadpole-windows
+          path: chadpole-windows.zip
           retention-days: 3

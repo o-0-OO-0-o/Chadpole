@@ -2,8 +2,8 @@
 
   python tools/vectorize.py tools/icon-master.png
 
-Writes src/tadpole_controls/assets/icon.svg (transparent background) and
-src/tadpole_controls/drop_shapes.py (the same rectangles, used by the splash
+Writes src/chadpole/assets/icon.svg (transparent background) and
+src/chadpole/drop_shapes.py (the same rectangles, used by the splash
 screen). The tracing is exact: every pixel of the master is covered by exactly
 the rectangle of its colour, and black is left as the background.
 """
@@ -50,7 +50,7 @@ def main(master):
     arr = np.array(Image.open(master).convert("RGB"))
     h, w = arr.shape[:2]
     shapes = {name: rects_for(arr, rgb) for name, rgb in COLOURS.items()}
-    root = Path(__file__).resolve().parent.parent / "src" / "tadpole_controls"
+    root = Path(__file__).resolve().parent.parent / "src" / "chadpole"
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" shape-rendering="crispEdges">']
     for name, rs in shapes.items():
         svg.append(f'<g fill="{HEX[name]}">')

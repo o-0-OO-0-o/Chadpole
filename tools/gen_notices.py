@@ -2,7 +2,7 @@
 
   python tools/gen_notices.py OUTFILE [--strict]
 
-Walks the dependencies of tadpole-controls (and theirs), and copies each
+Walks the dependencies of chadpole (and theirs), and copies each
 package's own licence and notice files. --strict fails if a package has no
 licence file at all, so a release can never ship without one.
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 
 LICENSES = Path(__file__).resolve().parent.parent / "packaging" / "licenses"
 
-ROOT = "tadpole-controls"
+ROOT = "chadpole"
 WANT = re.compile(r"(^|/)(licen[cs]e|copying|notice|authors)[^/]*$", re.I)
 
 
@@ -75,7 +75,7 @@ https://code.qt.io/.
 
 def main(outfile, strict):
     deps = closure()
-    lines = ["THIRD-PARTY NOTICES", "", "Tadpole Controls itself is MIT licensed (see LICENSE). The program folder also",
+    lines = ["THIRD-PARTY NOTICES", "", "Chadpole itself is MIT licensed (see LICENSE). The program folder also",
              "contains the following software, each under its own licence.", "", "=" * 78, "", PYTHON_NOTE, QT_NOTE]
     missing = []
     for name in sorted(deps):

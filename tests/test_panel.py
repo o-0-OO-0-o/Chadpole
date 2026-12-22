@@ -1,4 +1,4 @@
-"""The Tadpole Controls window, driven headlessly with a fake camera."""
+"""The Chadpole window, driven headlessly with a fake camera."""
 
 import os
 
@@ -9,7 +9,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from tadpole_controls import dshow_controls as dc  # noqa: E402
+from chadpole import dshow_controls as dc  # noqa: E402
 from dshow_fakes import FakeIface  # noqa: E402
 
 
@@ -61,13 +61,13 @@ def settings(tmp_path, monkeypatch):
 
 @pytest.fixture
 def make_window(settings):
-    from tadpole_controls import panel as tadpole_panel
+    from chadpole import panel as tadpole_panel
 
     app = QApplication.instance() or QApplication([])
     made = []
 
     def build(backend=None):
-        w = tadpole_panel.TadpoleWindow(backend or FakeBackend(), preview=False)
+        w = tadpole_panel.ChadpoleWindow(backend or FakeBackend(), preview=False)
         made.append(w)
         return w
 
@@ -126,7 +126,7 @@ def test_a_refused_control_is_disabled_and_reported(make_window):
 
 
 def test_profiles_round_trip_and_snap_to_the_camera(make_window, settings):
-    from tadpole_controls import panel as tp
+    from chadpole import panel as tp
 
     w = make_window()
     w.rows["focus"].auto.setChecked(False)
@@ -163,7 +163,7 @@ def test_several_cameras_and_no_tadpole_asks_the_user(make_window):
 
 
 def test_choose_camera_prefers_saved_then_tadpole_then_opal():
-    from tadpole_controls.panel import choose_camera
+    from chadpole.panel import choose_camera
 
     names = ["Integrated Webcam", "Opal C1", "Opal Tadpole"]
     assert choose_camera(names) == 2
@@ -174,12 +174,12 @@ def test_choose_camera_prefers_saved_then_tadpole_then_opal():
 
 
 def test_profile_names_are_cleaned():
-    from tadpole_controls.panel import clean_profile_name
+    from chadpole.panel import clean_profile_name
 
     assert clean_profile_name("../../evil?*") == "evil"
     assert clean_profile_name("  Stage light 2 ") == "Stage light 2"
     with pytest.raises(ValueError):
-        from tadpole_controls.panel import profile_path
+        from chadpole.panel import profile_path
 
         profile_path("???")
 
@@ -192,7 +192,7 @@ def test_copy_report_puts_the_camera_report_on_the_clipboard(make_window):
 
 
 def test_the_window_has_the_shipped_icon(make_window):
-    from tadpole_controls.panel import ASSETS, app_icon
+    from chadpole.panel import ASSETS, app_icon
 
     assert (ASSETS / "icon-256.png").is_file() and (ASSETS / "icon.ico").is_file()
     assert not app_icon().isNull()
@@ -200,7 +200,7 @@ def test_the_window_has_the_shipped_icon(make_window):
 
 
 def test_the_divider_moves_and_is_remembered(make_window, settings):
-    from tadpole_controls import panel as tp
+    from chadpole import panel as tp
 
     w = make_window()
     w.show()
@@ -208,5 +208,17 @@ def test_the_divider_moves_and_is_remembered(make_window, settings):
     tp.save_splitter(w.splitter.sizes())
     assert tp.saved_splitter() == w.splitter.sizes()
     assert w.splitter.widget(1).minimumWidth() > 0 and not w.splitter.childrenCollapsible()
-    (settings / "TadpoleControls" / "layout.json").write_text("{bad", encoding="utf-8")
+    (settings / "Chadpole" / "layout.json").write_text("{bad", encoding="utf-8")
     assert tp.saved_splitter() is None
+
+
+def test_settings_from_the_old_app_name_are_carried_over(tmp_path, monkeypatch):
+    from chadpole import paths
+
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    (tmp_path / "TadpoleControls" / "profiles").mkdir(parents=True)
+    (tmp_path / "TadpoleControls" / "profiles" / "Desk.json").write_text("{}", encoding="utf-8")
+    d = paths.settings_dir()
+    assert d.name == "Chadpole"
+    assert (d / "profiles" / "Desk.json").is_file()
+    assert (tmp_path / "TadpoleControls").exists()  # the old folder is left alone

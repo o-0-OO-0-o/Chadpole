@@ -8,7 +8,7 @@ import sys
 import pytest
 
 from dshow_fakes import FakeIface
-from tadpole_controls import dshow_controls as dc
+from chadpole import dshow_controls as dc
 
 
 def make_device():

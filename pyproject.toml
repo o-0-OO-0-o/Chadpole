@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tadpole-controls"
+name = "chadpole"
 version = "1.0.2"
 description = "Camera-only settings app for a Windows webcam such as the Opal Tadpole"
 readme = "README.md"
@@ -19,10 +19,10 @@ dependencies = [
 dev = ["pytest>=7"]
 
 [project.gui-scripts]
-tadpole-controls = "tadpole_controls.panel:main"
+chadpole = "chadpole.panel:main"
 
 [tool.setuptools.package-data]
-tadpole_controls = ["assets/*"]
+chadpole = ["assets/*"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

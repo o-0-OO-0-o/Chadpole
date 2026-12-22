@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 import pytest
 
-from tadpole_controls import drop_shapes, splash as splash_mod
+from chadpole import drop_shapes, splash as splash_mod
 
 MASTER = Path(__file__).resolve().parent.parent / "tools" / "icon-master.png"
 

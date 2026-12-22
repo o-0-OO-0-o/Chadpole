@@ -1,4 +1,4 @@
-"""Tadpole Controls: a camera-only settings app for Windows.
+"""Chadpole: a camera-only settings app for Windows.
 
 It talks to the camera through the same DirectShow controls the Windows camera
 settings page uses, and nothing else. There is no engine, no virtual camera, no
@@ -8,7 +8,7 @@ other apps see the result.
 The sliders are built from what the camera reports (see the camera report), so
 a control the Tadpole does not offer simply does not appear.
 
-Run it with `tadpole-controls` (or `python -m tadpole_controls.panel`).
+Run it with `chadpole` (or `python -m chadpole.panel`).
 """
 
 from __future__ import annotations
@@ -30,12 +30,12 @@ from PySide6.QtWidgets import (
     QSplitter, QVBoxLayout, QWidget,
 )
 
-from tadpole_controls import paths
-from tadpole_controls.dshow_controls import (
+from chadpole import paths
+from chadpole.dshow_controls import (
     CONTROLS, ControlDevice, ControlError, ControlInfo, ProbeReport,
 )
 
-TITLE = "Tadpole Controls"
+TITLE = "Chadpole"
 ASSETS = Path(__file__).resolve().parent / "assets"
 
 
@@ -178,12 +178,12 @@ class WindowsBackend:
     """Real cameras: DirectShow for the controls, OpenCV for the preview."""
 
     def names(self) -> List[str]:
-        from tadpole_controls.devices import list_devices
+        from chadpole.devices import list_devices
 
         return list_devices()
 
     def open(self, index: int):
-        from tadpole_controls.dshow_controls import open_device
+        from chadpole.dshow_controls import open_device
 
         return open_device(index)
 
@@ -327,7 +327,7 @@ class ControlRow(QWidget):
         self.setToolTip(why)
 
 
-class TadpoleWindow(QMainWindow):
+class ChadpoleWindow(QMainWindow):
     def __init__(self, backend=None, preview: bool = True) -> None:
         super().__init__()
         self.setWindowTitle(TITLE)
@@ -698,7 +698,7 @@ class TadpoleWindow(QMainWindow):
         if frame is None:
             self._say("Turn the preview on first; a photo is saved from it.")
             return
-        folder = Path.home() / "Pictures" / "Tadpole"
+        folder = Path.home() / "Pictures" / "Chadpole"
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / time.strftime("tadpole-%Y%m%d-%H%M%S.png")
         ok, data = cv2.imencode(".png", frame)
@@ -730,8 +730,8 @@ class TadpoleWindow(QMainWindow):
 
 def write_report(path: str, wanted: Optional[str] = None) -> int:
     """Write the camera report to a file without opening a window."""
-    from tadpole_controls.devices import list_devices
-    from tadpole_controls.dshow_controls import probe_camera
+    from chadpole.devices import list_devices
+    from chadpole.dshow_controls import probe_camera
 
     names = list_devices()
     index = choose_camera(names, wanted or saved_camera())
@@ -754,16 +754,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         try:  # own taskbar identity, so the taskbar shows our icon and groups our windows
             import ctypes
 
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("TadpoleControls.App")
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Chadpole.App")
         except Exception:  # noqa: BLE001 - cosmetic only
             pass
     app = QApplication([TITLE] + args_for_qt)
     app.setApplicationName(TITLE)
     app.setWindowIcon(app_icon())
-    window = TadpoleWindow()
-    selftest = bool(os.environ.get("TADPOLE_PANEL_SELFTEST"))
+    window = ChadpoleWindow()
+    selftest = bool(os.environ.get("CHADPOLE_SELFTEST"))
     splash = None
-    if not selftest and "--no-splash" not in args and not os.environ.get("TADPOLE_NO_SPLASH"):
+    if not selftest and "--no-splash" not in args and not os.environ.get("CHADPOLE_NO_SPLASH"):
         # Open the window invisible, cover it with the splash, then fade the splash away.
         from .splash import Splash
 
